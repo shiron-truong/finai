@@ -1,0 +1,59 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 709 >>
+stream
+BT
+/F1 20 Tf
+72 780 Td
+(Balance 2025 - Huong dan 3 phut) Tj
+/F1 12 Tf
+0 -28 Td
+(1. Giai nen Balance-Full-2025-Nov11.zip) Tj
+0 -18 Td
+(2. Windows: double click 1_CLICK_START.bat) Tj
+0 -18 Td
+(   macOS/Linux: ./1_CLICK_START.sh) Tj
+0 -18 Td
+(3. Cho Docker tai image lan dau \(5-7 phut\)) Tj
+0 -18 Td
+(4. Truy cap: http://localhost:3000 va http://localhost:8080) Tj
+0 -18 Td
+(   Dang nhap admin@balance.vn / Balance2025!) Tj
+0 -18 Td
+(5. Proxmox: ./1_CLICK_START_PROXMOX.sh Balance-Full.ovf 999 local-lvm) Tj
+0 -18 Td
+(6. Scraper + gia HOSE tu dong nap vao Mongo/Elastic) Tj
+0 -18 Td
+(7. Frontend giong Bloomberg Asia, co realtime + PWA) Tj
+0 -18 Td
+(8. OVA: packer build proxmox-ova/build/packer.pkr.hcl) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001000 00000 n 
+trailer
+<< /Root 1 0 R /Size 6 >>
+startxref
+1070
+%%EOF
+
+

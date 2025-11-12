@@ -1,0 +1,112 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:6.0
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7.2
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.23
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200 >/dev/null"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    restart: unless-stopped
+
+  superdesk-server:
+    image: superdesk/server:2.6.2
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      - SUPERDESK_MONGO_URL=mongodb://mongo:27017/superdesk
+      - SUPERDESK_REDIS_URL=redis://redis:6379/1
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
+      - SUPERDESK_URL=http://superdesk-server:5000
+      - CLIENT_URL=http://localhost:8080
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:8080,https://balance.vn
+      - ADMIN_EMAIL=admin@balance.vn
+      - ADMIN_PASSWORD=Balance2025!
+      - BALANCE_DATA_DIR=/opt/balance/data-initial
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./superdesk_config.py:/opt/superdesk/superdesk_config.py:ro
+      - ./scripts:/opt/balance/scripts:ro
+      - ../data-initial:/opt/balance/data-initial
+      - ../tools:/opt/balance/tools:ro
+    restart: unless-stopped
+
+  superdesk-client:
+    image: superdesk/client:2.6.2
+    depends_on:
+      superdesk-server:
+        condition: service_started
+    environment:
+      - SUPERDESK_URL=http://superdesk-server:5000
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+  balance-frontend:
+    build:
+      context: ../balance-frontend
+      dockerfile: Dockerfile
+    environment:
+      - NODE_ENV=production
+      - MONGO_URI=mongodb://mongo:27017/superdesk
+      - MONGO_DB=superdesk
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
+      - SUPERDESK_BASE_URL=http://superdesk-server:5000
+      - BALANCE_ADMIN_EMAIL=admin@balance.vn
+      - BALANCE_ADMIN_PASSWORD=Balance2025!
+    ports:
+      - "3000:3000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      superdesk-server:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
+  es_data:
+
+
